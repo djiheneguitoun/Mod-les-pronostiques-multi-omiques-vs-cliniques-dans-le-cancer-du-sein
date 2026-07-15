@@ -1,0 +1,123 @@
+# =============================================================================
+# Default configuration for the `multiomics_survival` project.
+#
+# "Does a multi-omic model really beat a clinical model for prognosis?"
+#
+# Every script accepts `--config configs/default.yaml`. Paths are resolved
+# relative to the current working directory (typically the project root).
+# Overriding a single value is easiest by copying this file.
+# =============================================================================
+
+# Global random seed. Used everywhere (numpy, sklearn, sksurv, synthetic data)
+# so that every run is byte-for-byte reproducible.
+seed: 42
+
+# -----------------------------------------------------------------------------
+# Filesystem layout
+# -----------------------------------------------------------------------------
+paths:
+  data_dir: data          # raw / synthetic cohorts land here
+  results_dir: results    # metrics, tables, pickled models
+  figures_dir: figures    # publication-style figures
+
+# -----------------------------------------------------------------------------
+# Cohorts. `name` is the cBioPortal study id used by download.py.
+# TCGA-BRCA is the discovery cohort; METABRIC is the *independent* external
+# cohort measured on a DIFFERENT platform (microarray vs RNA-seq) — the real
+# test of whether an omic signature generalises.
+# -----------------------------------------------------------------------------
+cohorts:
+  tcga:
+    name: brca_tcga_pan_can_atlas_2018
+    label: TCGA-BRCA
+  metabric:
+    name: brca_metabric
+    label: METABRIC
+
+# -----------------------------------------------------------------------------
+# Survival endpoint. We model OVERALL SURVIVAL (OS).
+# `event_column` is the event indicator: 1 = death observed, 0 = censored.
+# `time_column` is the follow-up time in months.
+# Survival is right-censored: a patient alive at their last follow-up did NOT
+# "survive `time` months", they survived *at least* `time` months.
+# -----------------------------------------------------------------------------
+survival:
+  time_column: OS_MONTHS
+  event_column: OS_EVENT
+
+# Clinical covariates that define the "reference model to beat".
+# These are the cheap, universally available prognostic variables.
+clinical_covariates:
+  - age
+  - stage
+  - grade
+
+# -----------------------------------------------------------------------------
+# Feature space
+# -----------------------------------------------------------------------------
+features:
+  # Number of genes kept by the (in-fold!) univariate pre-selection step.
+  # This is ALSO the size of the random signatures in the Venet test so that
+  # the comparison is apples-to-apples.
+  n_top_genes: 100
+  modalities:
+    - expression
+    - methylation
+
+# -----------------------------------------------------------------------------
+# Cross-validation. The whole methodological point of the project: feature
+# selection AND hyper-parameter tuning happen in the INNER loop; the OUTER loop
+# only ever evaluates. See nested_cv.py.
+# -----------------------------------------------------------------------------
+cv:
+  n_splits_outer: 5
+  n_splits_inner: 3
+  n_repeats: 1
+  n_bootstrap: 1000   # bootstrap resamples for the C-index delta CI
+
+# -----------------------------------------------------------------------------
+# Elastic-net penalised Cox (scikit-survival CoxnetSurvivalAnalysis)
+# -----------------------------------------------------------------------------
+elastic_net:
+  l1_ratio_grid: [0.1, 0.5, 0.7, 0.9, 1.0]
+  n_alphas: 50
+  alpha_min_ratio: 0.01   # required when n < p to keep the path well-defined
+  max_iter: 100000
+
+# -----------------------------------------------------------------------------
+# Random Survival Forest (scikit-survival)
+# -----------------------------------------------------------------------------
+rsf:
+  n_estimators: 200
+  min_samples_leaf: 15
+  max_features: sqrt
+  n_jobs: -1
+
+# -----------------------------------------------------------------------------
+# Venet random-signature test
+# -----------------------------------------------------------------------------
+random_signatures:
+  n_random_signatures: 1000
+  # signature_size defaults to features.n_top_genes when null.
+  signature_size: null
+
+# -----------------------------------------------------------------------------
+# Functional enrichment (gseapy / Enrichr). Degrades gracefully offline.
+# -----------------------------------------------------------------------------
+enrichment:
+  gene_set_library: MSigDB_Hallmark_2020
+  enabled: true
+
+# -----------------------------------------------------------------------------
+# Synthetic cohort generator (synthetic.py). Lets the WHOLE pipeline run
+# offline with realistic right-censored survival.
+# -----------------------------------------------------------------------------
+synthetic:
+  n_patients: 800
+  n_genes: 2000
+  n_true_genes: 15          # only a handful of genes truly carry signal
+  n_marker_genes: 60        # PAM50-like subtype marker genes
+  event_fraction: 0.30      # ~30% deaths => ~70% censoring (realistic for BRCA)
+  baseline_weibull_shape: 1.2
+  median_survival_months: 90.0
+  platform_shift: true      # cohort B (METABRIC-like) gets a platform shift

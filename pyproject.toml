@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multiomics_survival"
+version = "0.1.0"
+description = "Does a multi-omic model really beat a clinical model for prognosis? Nested-CV survival analysis on TCGA/METABRIC with a rigorous random-signature test."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "M2 Bioinformatics applicant" }]
+keywords = ["survival-analysis", "bioinformatics", "TCGA", "METABRIC", "nested-cross-validation", "multi-omics"]
+
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "scikit-survival>=0.22",
+    "lifelines>=0.27",
+    "shap>=0.44",
+    "gseapy>=1.1",
+    "matplotlib>=3.7",
+    "seaborn>=0.12",
+    "pyyaml>=6.0",
+    "tqdm>=4.65",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

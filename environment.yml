@@ -1,0 +1,29 @@
+# Conda environment for the multi-omic survival project.
+#   conda env create -f environment.yml
+#   conda activate multiomics_survival
+#   pip install -e .
+#
+# scikit-survival and gseapy are available on conda-forge / bioconda; if conda
+# solving is slow, the pip route (requirements.txt) works just as well.
+name: multiomics_survival
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - numpy>=1.23
+  - scipy>=1.10
+  - pandas>=2.0
+  - scikit-learn>=1.3
+  - scikit-survival>=0.22
+  - lifelines>=0.27
+  - shap>=0.44
+  - matplotlib>=3.7
+  - seaborn>=0.12
+  - pyyaml>=6.0
+  - tqdm>=4.65
+  - requests>=2.31
+  - pytest>=7.4
+  - pip
+  - pip:
+      - gseapy>=1.1

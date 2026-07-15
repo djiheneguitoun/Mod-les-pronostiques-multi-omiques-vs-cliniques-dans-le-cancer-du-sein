@@ -1,0 +1,28 @@
+# Data and generated outputs (never versioned)
+data/
+results/
+figures/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+*.pkl
+
+# Environments
+.venv/
+venv/
+env/
+.conda/
+
+# Tooling / IDE
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
